@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopEase | Smart Shopping</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: #f9f9f9;
+      color: #333;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 2rem;
+      background-color: #0077b6;
+      color: white;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    header h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+    }
+
+    nav select, nav input {
+      padding: 0.5rem;
+      margin-left: 1rem;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+    }
+
+    nav input {
+      width: 180px;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.5rem;
+      padding: 2rem;
+    }
+
+    .product {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      text-align: center;
+      transition: 0.3s;
+      padding: 1rem;
+    }
+
+    .product:hover {
+      transform: scale(1.05);
+    }
+
+    .product img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
+    .product h3 {
+      margin-top: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .product p {
+      color: #0077b6;
+      font-weight: 600;
+    }
+
+    button {
+      background-color: #0077b6;
+      color: white;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #023e8a;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background: #0077b6;
+      color: white;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      nav {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      nav select, nav input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ShopEase</h1>
+    <nav>
+      <input type="text" id="searchBox" placeholder="Search products..." />
+      <select id="filterCategory">
+        <option value="all">All Categories</option>
+        <option value="men">Men</option>
+        <option value="women">Women</option>
+        <option value="accessories">Accessories</option>
+      </select>
+
+      <select id="sortProducts">
+        <option value="default">Sort By</option>
+        <option value="priceLowHigh">Price: Low → High</option>
+        <option value="priceHighLow">Price: High → Low</option>
+        <option value="ratingHighLow">Rating: High → Low</option>
+      </select>
+    </nav>
+  </header>
+
+  <main>
+    <div id="product-list" class="product-grid"></div>
+  </main>
+
+
+
+  <script>
+    const products = [
+      { id: 1, name: "Men's T-Shirt", category: "men", price: 799, rating: 4.5, image: "https://th.bing.com/th/id/R.7b2e45a9f400a490ffe55ee578ac7075?rik=yXa%2bJU4fCeJTew&riu=http%3a%2f%2fwww.mrporter.com%2fvariants%2fimages%2f1647597313248143%2fin%2fw2000_q60.jpg&ehk=ICo71HQzLrVzcZXyCJimuLDrI55GlNZAy7iSpbjz26k%3d&risl=&pid=ImgRaw&r=0" },
+      { id: 2, name: "Women's Dress", category: "women", price: 1499, rating: 4.8, image: "https://images-na.ssl-images-amazon.com/images/I/81VvLNEMh6L._AC_UL1500_.jpg" },
+      { id: 3, name: "Smart Watch", category: "accessories", price: 2999, rating: 4.7, image: "https://tse3.mm.bing.net/th/id/OIP.2cml4zpeyIg6w0JucMxIfgHaHa?cb=ucfimgc2&w=600&h=600&rs=1&pid=ImgDetMain&o=7&rm=3" },
+      { id: 4, name: "Men's Jacket", category: "men", price: 2499, rating: 4.3, image: "https://i5.walmartimages.com/asr/9fe65177-0788-4d0d-a887-f40c13a73019_1.193b8933b8dea69d05d643a563fa2aab.jpeg" },
+      { id: 5, name: "Handbag", category: "accessories", price: 1999, rating: 4.6, image: "https://cdn.shopify.com/s/files/1/0298/0353/products/Brown_Leather_Women_Handbag_Work_Bag_Shoulder_Bag_For_Women_2_2048x2048.jpg?v=1571318118" },
+      { id: 6, name: "Women's Shoes", category: "women", price: 2199, rating: 4.2, image: "https://img.kwcdn.com/product/1dec4a1170/5162f26f-308e-4081-8604-e86edbc4ffe1_800x800.jpeg.a.jpg" },
+      { id: 7, name: "Sunglasses", category: "accessories", price: 999, rating: 4.4, image: "https://tse1.mm.bing.net/th/id/OIP.5TRbDIPPBaBhmPKoMaWbbAHaEJ?cb=ucfimgc2&rs=1&pid=ImgDetMain&o=7&rm=3" },
+      { id: 8, name: "Men's Jeans", category: "men", price: 1799, rating: 4.1, image: "https://i5.walmartimages.com/seo/Levi-s-Men-s-511-Slim-Fit-Jeans_2c0fa78f-6233-450e-aaf5-9a3e607d9da1_1.920946ea766ed570c907ba4f20b980db.jpeg" },
+      { id: 9, name: "Men's Shoes", category: "men", price: 4999, rating: 4.5, image: "https://i.pinimg.com/originals/44/a1/32/44a132b69544058f90c65d4173a93537.jpg" },
+      { id: 10, name: "Laptops", category: "accessories", price: 49999, rating: 4.5, image: "https://tse3.mm.bing.net/th/id/OIP.AF4lsXmb7hMZ2NqGelbh7wAAAA?cb=ucfimgc2&rs=1&pid=ImgDetMain&o=7&rm=3" }
+    ];
+
+    const productList = document.getElementById("product-list");
+    const filterCategory = document.getElementById("filterCategory");
+    const sortProducts = document.getElementById("sortProducts");
+    const searchBox = document.getElementById("searchBox");
+
+    let currentProducts = [...products];
+
+    function displayProducts(items) {
+      productList.innerHTML = "";
+      if (items.length === 0) {
+        productList.innerHTML = "<h3 style='text-align:center;width:100%'>No products found!</h3>";
+        return;
+      }
+      items.forEach(p => {
+        const div = document.createElement("div");
+        div.classList.add("product");
+        div.innerHTML = `
+          <img src="${p.image}" alt="${p.name}">
+          <h3>${p.name}</h3>
+          <p>₹${p.price}</p>
+          <p>⭐ ${p.rating}</p>
+          <button onclick="addToCart(${p.id})">Add to Cart</button>
+        `;
+        productList.appendChild(div);
+      });
+    }
+
+    displayProducts(products);
+
+    filterCategory.addEventListener("change", applyFilters);
+    sortProducts.addEventListener("change", applyFilters);
+    searchBox.addEventListener("input", applyFilters);
+
+    function applyFilters() {
+      let filtered = [...products];
+      const category = filterCategory.value;
+      const search = searchBox.value.toLowerCase();
+
+      if (category !== "all") {
+        filtered = filtered.filter(p => p.category === category);
+      }
+
+      if (search) {
+        filtered = filtered.filter(p => p.name.toLowerCase().includes(search));
+      }
+
+      if (sortProducts.value === "priceLowHigh") filtered.sort((a, b) => a.price - b.price);
+      else if (sortProducts.value === "priceHighLow") filtered.sort((a, b) => b.price - a.price);
+      else if (sortProducts.value === "ratingHighLow") filtered.sort((a, b) => b.rating - a.rating);
+
+      displayProducts(filtered);
+    }
+
+    function addToCart(id) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const product = products.find(p => p.id === id);
+      if (!cart.some(item => item.id === id)) {
+        cart.push(product);
+        localStorage.setItem("cart", JSON.stringify(cart));
+        alert(`${product.name} added to cart!`);
+      } else {
+        alert(`${product.name} is already in your cart.`);
+      }
+    }
+  </script>
+</body>
+</html>
